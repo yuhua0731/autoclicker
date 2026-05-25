@@ -7,8 +7,13 @@ struct ContentView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
             HStack {
-                Text("AutoClicker")
-                    .font(.title2.weight(.semibold))
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("AutoClicker")
+                        .font(.title2.weight(.semibold))
+                    Text("Version \(viewModel.appVersion)")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
                 Spacer()
                 Text(viewModel.isRunning ? "Running" : "Stopped")
                     .foregroundStyle(viewModel.isRunning ? .green : .secondary)

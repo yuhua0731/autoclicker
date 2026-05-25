@@ -15,6 +15,7 @@ final class AppViewModel: ObservableObject {
     @Published private(set) var isRunning = false
     @Published private(set) var hasAccessibilityPermission = AXIsProcessTrusted()
     @Published private(set) var hotKeyDescription = HotKeyConfiguration().displayText
+    let appVersion: String
 
     private let scheduler: ClickScheduler
     private var hotKeyController: HotKeyController?
@@ -22,6 +23,7 @@ final class AppViewModel: ObservableObject {
 
     init(performer: ClickPerforming = SystemClickPerformer()) {
         scheduler = ClickScheduler(performer: performer)
+        appVersion = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "1.0.0"
     }
 
     func startStatusBar() {
