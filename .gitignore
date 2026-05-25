@@ -1,0 +1,6 @@
+.DS_Store
+.build/
+dist/
+Resources/.DS_Store
+Tests/.DS_Store
+Resources/Generated/app-icon-candidate-3.png
