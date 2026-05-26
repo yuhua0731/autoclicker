@@ -10,7 +10,7 @@ AutoClicker is a local-only macOS auto clicker with a configurable interval, mou
 
 ## Install
 
-Download `AutoClicker-1.0.0.dmg` from the GitHub Releases page, open it, and drag `AutoClicker.app` into Applications.
+Download `AutoClicker-1.1.0.dmg` from the GitHub Releases page, open it, and drag `AutoClicker.app` into Applications.
 
 AutoClicker needs macOS Accessibility permission before it can send clicks. Use the in-app `Grant` button or enable it in System Settings > Privacy & Security > Accessibility.
 

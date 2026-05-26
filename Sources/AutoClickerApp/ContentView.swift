@@ -6,22 +6,32 @@ struct ContentView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
-            HStack {
+            ZStack {
+                Picker("", selection: $viewModel.selectedLanguage) {
+                    ForEach(AppLanguage.allCases) { language in
+                        Text(language.displayName).tag(language)
+                    }
+                }
+                .pickerStyle(.segmented)
+                .controlSize(.small)
+                .frame(width: 150)
+
+                HStack {
                 VStack(alignment: .leading, spacing: 2) {
                     Text("AutoClicker")
                         .font(.title2.weight(.semibold))
-                    Text("Version \(viewModel.appVersion)")
+                    Text("\(viewModel.text.versionPrefix) \(viewModel.appVersion)")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
                 Spacer()
-                Text(viewModel.isRunning ? "Running" : "Stopped")
+                Text(viewModel.isRunning ? viewModel.text.running : viewModel.text.stopped)
                     .foregroundStyle(viewModel.isRunning ? .green : .secondary)
+                }
             }
 
-            Grid(alignment: .leading, horizontalSpacing: 16, verticalSpacing: 12) {
-                GridRow {
-                    Text("Interval")
+            VStack(alignment: .leading, spacing: 12) {
+                SettingsRow(label: viewModel.text.interval) {
                     HStack {
                         TextField("100", text: $viewModel.intervalText)
                             .textFieldStyle(.roundedBorder)
@@ -31,18 +41,16 @@ struct ContentView: View {
                     }
                 }
 
-                GridRow {
-                    Text("Button")
+                SettingsRow(label: viewModel.text.button) {
                     Picker("", selection: $viewModel.selectedButton) {
-                        Text("Left").tag(MouseButton.left)
-                        Text("Right").tag(MouseButton.right)
+                        Text(viewModel.text.leftButton).tag(MouseButton.left)
+                        Text(viewModel.text.rightButton).tag(MouseButton.right)
                     }
                     .pickerStyle(.segmented)
                     .frame(width: 160)
                 }
 
-                GridRow {
-                    Text("Hotkey")
+                SettingsRow(label: viewModel.text.hotkey) {
                     VStack(alignment: .leading, spacing: 8) {
                         HStack {
                             Toggle("⌃", isOn: $viewModel.hotKeyUsesControl)
@@ -54,7 +62,7 @@ struct ContentView: View {
                             TextField("A", text: $viewModel.hotKeyKeyText)
                                 .textFieldStyle(.roundedBorder)
                                 .frame(width: 48)
-                            Button("Apply") {
+                            Button(viewModel.text.apply) {
                                 viewModel.applyHotKey()
                             }
                             Text(viewModel.hotKeyDescription)
@@ -64,16 +72,15 @@ struct ContentView: View {
                     }
                 }
 
-                GridRow {
-                    Text("Permission")
+                SettingsRow(label: viewModel.text.permission) {
                     HStack {
                         Circle()
                             .fill(viewModel.hasAccessibilityPermission ? .green : .orange)
                             .frame(width: 8, height: 8)
-                        Text(viewModel.hasAccessibilityPermission ? "Accessibility enabled" : "Accessibility needed")
+                        Text(viewModel.hasAccessibilityPermission ? viewModel.text.permissionEnabled : viewModel.text.permissionNeeded)
                             .foregroundStyle(.secondary)
                         if !viewModel.hasAccessibilityPermission {
-                            Button("Grant") {
+                            Button(viewModel.text.grant) {
                                 viewModel.requestPermission()
                             }
                         }
@@ -82,13 +89,13 @@ struct ContentView: View {
             }
 
             HStack {
-                Button(viewModel.isRunning ? "Stop" : "Start") {
+                Button(viewModel.isRunning ? viewModel.text.stopButton : viewModel.text.startButton) {
                     viewModel.toggle()
                 }
                 .keyboardShortcut(.space, modifiers: [])
                 .controlSize(.large)
 
-                Button("Refresh Permission") {
+                Button(viewModel.text.refreshPermission) {
                     viewModel.refreshPermission()
                 }
                 .controlSize(.large)
@@ -100,6 +107,20 @@ struct ContentView: View {
             viewModel.refreshPermission()
             viewModel.startStatusBar()
             viewModel.startHotKey()
+        }
+    }
+}
+
+private struct SettingsRow<Content: View>: View {
+    let label: String
+    @ViewBuilder var content: Content
+
+    var body: some View {
+        HStack(alignment: .firstTextBaseline, spacing: 16) {
+            Text(label)
+                .frame(width: 68, alignment: .leading)
+            content
+                .frame(maxWidth: .infinity, alignment: .leading)
         }
     }
 }
